@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Commerce</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .account-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            max-width: calc(100% - 60px);
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        h2 {
+            text-align: center;
+            color: #263b80;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: #263b80;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #loginMessage {
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            color: #263b80;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="account-box">
+        <h2>🛍️ Smart Commerce</h2>
+        <h3>Login to Your Account</h3>
+
+        <form id="loginForm">
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Email address"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="loginMessage" role="status" aria-live="polite"></p>
+
+        <p>
+            New user?
+            <a href="register.html">Create an account</a>
+        </p>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const loginMessage = document.getElementById("loginMessage");
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            loginMessage.textContent = "Logging in...";
+
+            try {
+                const response = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        email: document.getElementById("loginEmail").value,
+                        password: document.getElementById("loginPassword").value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    loginMessage.textContent =
+                        "Login successful! Opening products...";
+
+                    setTimeout(function() {
+                        window.location.href = "index.html";
+                    }, 1000);
+                } else {
+                    loginMessage.textContent =
+                        data.message || data.error || "Login failed.";
+                }
+            } catch (error) {
+                loginMessage.textContent =
+                    "Unable to connect. Please try again.";
+            }
+        });
+    </script>
+</body>
+</html>

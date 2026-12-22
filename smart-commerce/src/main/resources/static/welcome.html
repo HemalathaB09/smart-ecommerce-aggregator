@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Smart Commerce</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .welcome-box {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+            text-align: center;
+            width: 340px;
+            max-width: calc(100% - 70px);
+        }
+
+        h1 { color: #263b80; }
+
+        a {
+            display: block;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            background: #263b80;
+            color: white;
+            text-decoration: none;
+        }
+
+        a:hover { background: #3e5d8a; }
+
+        #status { color: #555; }
+    </style>
+</head>
+
+<body>
+    <div class="welcome-box">
+        <h1>🛍️ Smart Commerce</h1>
+        <p id="status">Checking your account...</p>
+
+        <div id="choices" hidden>
+            <a href="register.html">Create New Account</a>
+            <a href="login.html">Login to Your Account</a>
+        </div>
+    </div>
+
+    <script>
+        async function checkSession() {
+            const status = document.getElementById("status");
+            const choices = document.getElementById("choices");
+
+            try {
+                const response = await fetch("/api/auth/me", {
+                    credentials: "same-origin"
+                });
+
+                if (response.ok) {
+                    window.location.replace("index.html");
+                    return;
+                }
+
+                if (response.status === 401) {
+                    status.textContent =
+                        "Welcome! Register if you're new, or log in if you already have an account.";
+                    choices.hidden = false;
+                    return;
+                }
+
+                status.textContent =
+                    "Unable to check your account. Please try again.";
+            } catch (error) {
+                status.textContent =
+                    "Unable to connect to the server. Please try again.";
+            }
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>

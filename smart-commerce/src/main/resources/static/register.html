@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Commerce</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .account-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            max-width: calc(100% - 60px);
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        h2 {
+            text-align: center;
+            color: #263b80;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: #263b80;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #registerMessage {
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            color: #263b80;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="account-box">
+        <h2>🛍️ Smart Commerce</h2>
+        <h3>Create Your Account</h3>
+
+        <form id="registerForm">
+            <input
+                type="text"
+                id="registerName"
+                placeholder="Your name"
+                autocomplete="name"
+                required
+            >
+
+            <input
+                type="email"
+                id="registerEmail"
+                placeholder="Email address"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Password (at least 8 characters)"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit">Register</button>
+        </form>
+
+        <p id="registerMessage" role="status" aria-live="polite"></p>
+
+        <p>
+            Already registered?
+            <a href="login.html">Login here</a>
+        </p>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById("registerForm");
+        const registerMessage = document.getElementById("registerMessage");
+
+        registerForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            registerMessage.textContent = "Creating your account...";
+
+            try {
+                const response = await fetch("/api/auth/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        name: document.getElementById("registerName").value,
+                        email: document.getElementById("registerEmail").value,
+                        password: document.getElementById("registerPassword").value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    registerMessage.textContent =
+                        "Registration successful! Opening login...";
+
+                    registerForm.reset();
+
+                    setTimeout(function() {
+                        window.location.href = "login.html";
+                    }, 1000);
+                } else {
+                    registerMessage.textContent =
+                        data.message || data.error || "Registration failed.";
+                }
+            } catch (error) {
+                registerMessage.textContent =
+                    "Unable to connect. Please try again.";
+            }
+        });
+    </script>
+</body>
+</html>
